@@ -1,0 +1,68 @@
+# --- Python Basics ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- Virtual Environments ---
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# --- Environment Variables (CRITICAL) ---
+# Never commit your database credentials or Redis URLs
+.env
+.env.shared
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- Databases & MSSQL Logs ---
+*.db
+*.sqlite3
+*.log
+# If using local temp storage for scripts
+temp_scripts/
+
+# --- IDEs & Editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.project
+.pydevproject
+.settings/
+
+# --- Taskiq & Testing ---
+.taskiq_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+nosetests.xml
+coverage.xml
+*,cover
+.hypothesis/
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
