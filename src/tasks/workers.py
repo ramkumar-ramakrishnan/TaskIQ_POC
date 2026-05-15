@@ -4,6 +4,7 @@ from sqlalchemy import select
 from tasks.broker import broker
 from core.database import async_session, engine
 from models.scripts import ScriptRegistry
+from core.email_utils import send_error_email
 
 @broker.task
 async def execute_db_script(script_name: str, params: dict):
@@ -34,8 +35,12 @@ async def execute_db_script(script_name: str, params: dict):
             "error": stderr.decode().strip(),
         }
     except Exception as e:
-        return {"status": "error", "message": str(e)}
-    
+        error_msg = f"Task Execution Error: {str(e)}"
+        await send_error_email(
+            subject=f"System Error: {script_name}",
+            body=f"An exception occurred while trying to run {script_name}:\n\n{error_msg}",
+        )
+        return {"status": "error", "message": error_msg}
 
 @broker.on_event("shutdown")
 async def shutdown_event():
