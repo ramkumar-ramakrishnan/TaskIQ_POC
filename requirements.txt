@@ -4,11 +4,14 @@ aiohttp==3.13.5
 aioodbc==0.5.0
 aiormq==6.9.4
 aiosignal==1.4.0
+aiosmtpd==1.4.6
+aiosmtplib==5.1.0
 aiosqlite==0.22.1
 aiostream==0.7.1
 annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.13.0
+atpublic==7.0.0
 attrs==26.1.0
 certifi==2026.4.22
 click==8.3.3
