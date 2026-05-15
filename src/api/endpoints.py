@@ -10,9 +10,40 @@ from typing import Dict
 
 router = APIRouter()
 
-class ScriptRequest(BaseModel): params: Dict[str, str]
-class ScheduleRequest(BaseModel): params: Dict[str, str]; cron: str
-class RegisterRequest(BaseModel): name: str; code: str
+
+class ScriptRequest(BaseModel):
+    params: Dict[str, str]
+
+
+class ScheduleRequest(BaseModel):
+    params: Dict[str, str]
+    cron: str
+
+
+class RegisterRequest(BaseModel):
+    name: str
+    code: str
+
+
+@router.get("/schedule/list")
+async def list_schedules():
+    schedules = await schedule_source.get_schedules()
+
+    readable_schedules = []
+    for s in schedules:
+        readable_schedules.append(
+            {
+                "schedule_id": s.schedule_id,
+                "task_name": s.task_name,
+                "cron": getattr(s, "cron", None),
+                "interval": getattr(s, "interval", None),
+                "args": s.args,
+                "kwargs": s.kwargs,
+            }
+        )
+
+    return {"total_running": len(readable_schedules), "tasks": readable_schedules}
+
 
 @router.post("/scripts/register")
 async def register_script(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
@@ -21,18 +52,24 @@ async def register_script(req: RegisterRequest, db: AsyncSession = Depends(get_d
     await db.commit()
     return {"status": "registered", "name": req.name}
 
+
 @router.post("/run/{script_name}")
 async def run_script(script_name: str, request: ScriptRequest):
     job = await execute_db_script.kiq(script_name, request.params)
     result = await job.wait_result()
     return result.return_value
 
+
 @router.post("/schedule/{script_name}")
 async def schedule_script(script_name: str, request: ScheduleRequest):
     schedule = await execute_db_script.schedule_by_cron(
-        schedule_source, request.cron, script_name, request.params,
+        schedule_source,
+        request.cron,
+        script_name,
+        request.params,
     )
     return {"status": "scheduled", "id": schedule.schedule_id}
+
 
 @router.post("/schedule-test/{script_name}")
 async def schedule_test(script_name: str, request: ScheduleRequest):
@@ -43,3 +80,9 @@ async def schedule_test(script_name: str, request: ScheduleRequest):
         request.params,
     )
     return {"status": "testing_interval", "id": schedule.schedule_id}
+
+
+@router.delete("/schedule/{schedule_id}")
+async def unschedule_script(schedule_id: str):
+    await schedule_source.delete_schedule(schedule_id)
+    return {"status": "unscheduled", "id": schedule_id}
