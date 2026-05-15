@@ -8,10 +8,10 @@ def run_api():
     uvicorn.run("app:app", host="127.0.0.1", port=8000)
 
 def run_scheduler():
-    subprocess.check_call([sys.executable, "-m", "taskiq", "scheduler", "src.tasks.broker:scheduler"])
+    subprocess.check_call([sys.executable, "-m", "taskiq", "scheduler", "tasks.broker:scheduler"])
 
 def run_worker():
-    subprocess.check_call([sys.executable, "-m", "taskiq", "worker", "src.tasks.workers:broker"])
+    subprocess.check_call([sys.executable, "-m", "taskiq", "worker", "tasks.workers:broker"])
 
 if __name__ == "__main__":
     processes = [

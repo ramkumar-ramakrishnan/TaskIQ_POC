@@ -1,3 +1,4 @@
+import datetime
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_db
@@ -9,7 +10,6 @@ from typing import Dict
 
 router = APIRouter()
 
-# --- Reuse your Schemas here ---
 class ScriptRequest(BaseModel): params: Dict[str, str]
 class ScheduleRequest(BaseModel): params: Dict[str, str]; cron: str
 class RegisterRequest(BaseModel): name: str; code: str
@@ -33,3 +33,13 @@ async def schedule_script(script_name: str, request: ScheduleRequest):
         schedule_source, request.cron, script_name, request.params,
     )
     return {"status": "scheduled", "id": schedule.schedule_id}
+
+@router.post("/schedule-test/{script_name}")
+async def schedule_test(script_name: str, request: ScheduleRequest):
+    schedule = await execute_db_script.schedule_by_interval(
+        schedule_source,
+        datetime.timedelta(seconds=5),
+        script_name,
+        request.params,
+    )
+    return {"status": "testing_interval", "id": schedule.schedule_id}
